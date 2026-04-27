@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Azeem — Vibe Coder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@300;400;500;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070710;
+      --bg2: #0d0d1a;
+      --surface: #111120;
+      --surface2: #181830;
+      --border: #252540;
+      --text: #e2e2f0;
+      --muted: #5c5c80;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --accent3: #43e8b0;
+      --white: #ffffff;
+      --glow: rgba(108,99,255,0.35);
+      --glow2: rgba(255,101,132,0.25);
+      --font-head: 'Cabinet Grotesk', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --card-bg: #111120;
+      --nav-bg: rgba(7,7,16,0.85);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5ff;
+      --bg2: #ebebff;
+      --surface: #ffffff;
+      --surface2: #f0f0ff;
+      --border: #d5d5ef;
+      --text: #1a1a3a;
+      --muted: #7070a0;
+      --accent: #5a52e0;
+      --accent2: #e8455a;
+      --accent3: #1fb88a;
+      --glow: rgba(108,99,255,0.2);
+      --glow2: rgba(255,101,132,0.15);
+      --card-bg: #ffffff;
+      --nav-bg: rgba(245,245,255,0.92);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-head); overflow-x: hidden;
+      cursor: none; transition: background 0.4s, color 0.4s;
+    }
+
+    /* CURSOR */
+    #cursor { position: fixed; z-index: 9999; pointer-events: none; mix-blend-mode: difference; }
+    .cdot {
+      width: 8px; height: 8px; background: #fff; border-radius: 50%;
+      position: absolute; transform: translate(-50%,-50%); transition: width .2s, height .2s;
+    }
+    .cring {
+      width: 38px; height: 38px; border: 1.5px solid rgba(255,255,255,0.55);
+      border-radius: 50%; position: absolute; transform: translate(-50%,-50%);
+      transition: width .3s, height .3s, opacity .3s;
+    }
+    body.hov .cdot { width: 16px; height: 16px; }
+    body.hov .cring { width: 60px; height: 60px; opacity: 0.4; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem; backdrop-filter: blur(24px);
+      background: var(--nav-bg); border-bottom: 1px solid transparent;
+      transition: border-color .3s, background .4s;
+    }
+    nav.sc { border-color: var(--border); }
+    .logo {
+      font-family: var(--font-mono); font-size: .88rem;
+      color: var(--accent); display: flex; align-items: center; gap: .4rem;
+    }
+    .logo-br { color: var(--accent2); }
+    .logo-cur {
+      display: inline-block; width: 2px; height: 1em;
+      background: var(--accent); animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono); font-size: .74rem;
+      color: var(--muted); text-decoration: none; letter-spacing: .08em;
+      text-transform: uppercase; transition: color .3s; cursor: none; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--accent); transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-r { display: flex; align-items: center; gap: 1rem; }
+
+    /* THEME TOGGLE */
+    .tm {
+      width: 52px; height: 28px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 14px;
+      cursor: none; position: relative; transition: border-color .3s;
+    }
+    .tm:hover { border-color: var(--accent); }
+    .tm-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 11px; transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    [data-theme="light"] .tm-thumb { transform: translateX(24px); }
+    .hire-btn {
+      font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em;
+      text-transform: uppercase; text-decoration: none;
+      padding: .5rem 1.3rem; border-radius: 6px;
+      background: var(--accent); color: #fff;
+      transition: all .3s; cursor: none;
+    }
+    .hire-btn:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 6px 20px var(--glow2); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: center;
+      padding: 0 3rem; position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 55% 55% at 75% 50%, rgba(108,99,255,.14) 0%, transparent 70%),
+        radial-gradient(ellipse 35% 45% at 15% 80%, rgba(255,101,132,.1) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 30% at 85% 10%, rgba(67,232,176,.07) 0%, transparent 70%);
+      animation: bgP 7s ease-in-out infinite alternate;
+    }
+    @keyframes bgP { from { opacity: .7; } to { opacity: 1; } }
+    .hgrid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px; opacity: .2;
+      mask-image: radial-gradient(ellipse 65% 80% at 50% 50%, black 20%, transparent 100%);
+    }
+    .particles { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+    .particle {
+      position: absolute; border-radius: 50%;
+      animation: pf linear infinite;
+    }
+    @keyframes pf {
+      0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: .6; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    .hero-c { position: relative; z-index: 2; max-width: 820px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-family: var(--font-mono); font-size: .74rem;
+      color: var(--accent3); letter-spacing: .15em; text-transform: uppercase;
+      margin-bottom: 2rem; opacity: 0; animation: su .7s .2s forwards;
+    }
+    .htdot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent3);
+      box-shadow: 0 0 10px var(--accent3); animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6} }
+
+    .hero-name {
+      font-size: clamp(3.8rem, 9.5vw, 8rem); font-weight: 800;
+      line-height: .95; letter-spacing: -.03em; margin-bottom: .5rem;
+      opacity: 0; animation: su .7s .4s forwards;
+    }
+    .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-role {
+      font-family: var(--font-mono); font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: var(--muted); margin-bottom: 2rem;
+      opacity: 0; animation: su .7s .55s forwards;
+    }
+    .typed { color: var(--accent2); }
+    .caret {
+      display: inline-block; width: 2px; height: 1.1em;
+      background: var(--accent); vertical-align: middle; margin-left: 2px;
+      animation: blink .8s step-end infinite;
+    }
+    .hero-bio {
+      max-width: 510px; font-size: .95rem; color: var(--muted);
+      line-height: 1.9; margin-bottom: 3rem;
+      opacity: 0; animation: su .7s .7s forwards;
+    }
+    .hero-bio strong { color: var(--text); font-weight: 600; }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0; animation: su .7s .85s forwards;
+    }
+    @keyframes su { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .85rem 2rem; border-radius: 6px;
+      font-family: var(--font-mono); font-size: .74rem;
+      font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+      text-decoration: none; cursor: none; transition: all .3s; border: none;
+    }
+    .btn-p { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 20px var(--glow); }
+    .btn-p:hover { transform: translateY(-3px); box-shadow: 0 12px 40px var(--glow); filter: brightness(1.1); }
+    .btn-o { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-o:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
+
+    .code-float {
+      position: absolute; right: 5%; top: 15%;
+      font-family: var(--font-mono); font-size: .71rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.3rem 1.6rem; line-height: 1.75; z-index: 2;
+      animation: cf 6s ease-in-out infinite;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(108,99,255,.12);
+    }
+    [data-theme="light"] .code-float { box-shadow: 0 10px 40px rgba(0,0,0,.08), 0 0 0 1px rgba(108,99,255,.1); }
+    @keyframes cf { 0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-15px) rotate(.5deg)} }
+    .cl { display: block; }
+    .cp { color: var(--accent); } .ck { color: var(--accent2); }
+    .cg { color: var(--accent3); } .cm { color: var(--muted); }
+    .co { color: #ff9f43; }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      font-family: var(--font-mono); font-size: .64rem;
+      color: var(--muted); letter-spacing: .15em; text-transform: uppercase;
+      opacity: 0; animation: su .7s 1.2s forwards; z-index: 2;
+    }
+    .smouse { width: 24px; height: 38px; border: 1.5px solid var(--border); border-radius: 12px; display: flex; justify-content: center; padding-top: 6px; }
+    .swheel { width: 4px; height: 8px; background: var(--accent); border-radius: 2px; animation: sw 1.5s ease-in-out infinite; }
+    @keyframes sw { 0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0} }
+
+    /* ABOUT */
+    #about {
+      padding: 8rem 3rem; background: var(--bg2);
+      border-top: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    #about::before {
+      content: 'ABOUT'; position: absolute; top: 50%; left: -2%;
+      transform: translateY(-50%); font-size: clamp(8rem,18vw,16rem); font-weight: 800;
+      color: transparent; -webkit-text-stroke: 1px var(--border);
+      pointer-events: none; user-select: none; line-height: 1;
+    }
+    .about-in { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .about-g { display: grid; grid-template-columns: 1fr 1.3fr; gap: 5rem; align-items: center; }
+
+    .av-wrap { position: relative; }
+    .av-box {
+      width: 100%; aspect-ratio: 1; max-width: 370px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; position: relative;
+      transition: border-color .4s, box-shadow .4s;
+    }
+    .av-box:hover { border-color: var(--accent); box-shadow: 0 20px 60px var(--glow); }
+    .av-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2);
+      font-size: 7rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .av-box::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(108,99,255,.15) 100%);
+    }
+    .c-tl, .c-br { position: absolute; width: 28px; height: 28px; }
+    .c-tl { top: -2px; left: -2px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); border-radius: 4px 0 0 0; }
+    .c-br { bottom: -2px; right: -2px; border-bottom: 2px solid var(--accent2); border-right: 2px solid var(--accent2); border-radius: 0 0 4px 0; }
+
+    .stat-cards { position: absolute; bottom: -1.5rem; right: -1.5rem; display: flex; flex-direction: column; gap: .6rem; }
+    .stat-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: .8rem 1.1rem;
+      display: flex; align-items: center; gap: .6rem;
+      animation: sf 4s ease-in-out infinite;
+    }
+    .stat-card:nth-child(2) { animation-delay: -2s; }
+    @keyframes sf { 0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)} }
+    .s-icon { font-size: 1.2rem; }
+    .s-text { font-family: var(--font-mono); font-size: .68rem; }
+    .s-num { color: var(--accent); font-weight: 500; display: block; }
+    .s-lbl { color: var(--muted); font-size: .6rem; }
+
+    .eyebrow {
+      font-family: var(--font-mono); font-size: .72rem;
+      color: var(--accent); letter-spacing: .2em; text-transform: uppercase;
+      margin-bottom: 1rem; display: flex; align-items: center; gap: .8rem;
+    }
+    .eline { flex: 1; max-width: 40px; height: 1px; background: var(--accent); }
+    .sh { font-size: clamp(2rem,4vw,3rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -.02em; }
+    .at { color: var(--muted); line-height: 1.9; margin-bottom: 1.1rem; font-size: .93rem; }
+    .at strong { color: var(--text); font-weight: 600; }
+
+    .skills-title { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; margin: 2.5rem 0 1rem; }
+    .skills-g { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .skill-pill {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .42rem .9rem; border-radius: 100px;
+      font-family: var(--font-mono); font-size: .72rem;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); cursor: default; transition: all .3s; position: relative; overflow: hidden;
+    }
+    .skill-pill::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      opacity: 0; transition: opacity .3s;
+    }
+    .skill-pill:hover { border-color: var(--accent); color: #fff; transform: translateY(-2px); }
+    .skill-pill:hover::before { opacity: 1; }
+    .skill-pill span { position: relative; z-index: 1; }
+    .sdot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent3); flex-shrink: 0; position: relative; z-index: 1; }
+
+    /* PROJECTS */
+    #projects { padding: 8rem 3rem; position: relative; overflow: hidden; }
+    #projects::before {
+      content: 'WORK'; position: absolute; bottom: 5%; right: -2%;
+      font-size: clamp(8rem,18vw,16rem); font-weight: 800;
+      color: transparent; -webkit-text-stroke: 1px var(--border);
+      pointer-events: none; user-select: none;
+    }
+    .proj-in { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .proj-head { margin-bottom: 4rem; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2rem; }
+
+    .pcard {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: all .4s cubic-bezier(.34,1.56,.64,1);
+      cursor: none; position: relative;
+    }
+    .pcard::before {
+      content: ''; position: absolute; inset: -1px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      opacity: 0; transition: opacity .4s; z-index: 0;
+    }
+    .pcard:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+    .pcard:hover::before { opacity: 1; }
+    .pcard-inner { position: relative; z-index: 1; background: var(--card-bg); border-radius: 15px; height: 100%; }
+
+    .pvisual { width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden; }
+    .pvisual-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .5s;
+    }
+    .pcard:hover .pvisual-bg { transform: scale(1.08); }
+    .pvicon { font-size: 3.5rem; filter: drop-shadow(0 0 20px currentColor); }
+    .poverlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--card-bg) 0%, transparent 50%); }
+    .pbadge {
+      position: absolute; top: 1rem; left: 1rem;
+      font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em;
+      text-transform: uppercase; padding: .28rem .7rem; border-radius: 100px; border: 1px solid;
+    }
+    .b-api { color: var(--accent3); border-color: rgba(67,232,176,.35); background: rgba(67,232,176,.1); }
+    .b-feat { color: var(--accent2); border-color: rgba(255,101,132,.35); background: rgba(255,101,132,.1); }
+
+    .pbody { padding: 1.8rem 2rem 2rem; }
+    .pnum { font-family: var(--font-mono); font-size: .62rem; color: var(--muted); margin-bottom: .5rem; }
+    .ptitle { font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; color: var(--text); margin-bottom: .75rem; }
+    .pdesc { font-size: .87rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.3rem; }
+    .pfeat { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.3rem; }
+    .fi { display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--muted); }
+    .fck { color: var(--accent3); font-weight: bold; font-size: .72rem; }
+    .pstack { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.4rem; }
+    .schip {
+      font-family: var(--font-mono); font-size: .66rem;
+      padding: .24rem .62rem; border-radius: 4px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); transition: all .3s;
+    }
+    .pcard:hover .schip { border-color: rgba(108,99,255,.3); color: var(--accent); }
+    .pactions { display: flex; gap: 1rem; }
+    .plink {
+      font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em;
+      text-transform: uppercase; text-decoration: none;
+      color: var(--muted); display: flex; align-items: center; gap: .4rem;
+      transition: color .3s; cursor: none;
+    }
+    .plink svg { width: 14px; height: 14px; }
+    .plink:hover, .plink.pl { color: var(--accent); }
+
+    /* CONTACT */
+    #contact {
+      padding: 8rem 3rem; background: var(--bg2);
+      border-top: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    #contact::before {
+      content: 'TALK'; position: absolute; top: 5%; left: -2%;
+      font-size: clamp(8rem,18vw,16rem); font-weight: 800;
+      color: transparent; -webkit-text-stroke: 1px var(--border);
+      pointer-events: none; user-select: none;
+    }
+    .con-in { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .con-g { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: start; }
+    .icon-cards { display: flex; flex-direction: column; gap: 1rem; margin: 2.5rem 0; }
+    .icard {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.1rem 1.4rem; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      transition: all .3s; cursor: none;
+    }
+    .icard:hover { border-color: var(--accent); transform: translateX(6px); box-shadow: -4px 0 20px var(--glow); }
+    .iiw {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: rgba(108,99,255,.1); border: 1px solid rgba(108,99,255,.2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .ilbl { font-family: var(--font-mono); font-size: .6rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .15rem; }
+    .ival { font-size: .88rem; color: var(--text); font-weight: 500; }
+    .soc-row { display: flex; gap: .8rem; margin-top: .5rem; }
+    .sb {
+      width: 46px; height: 46px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; text-decoration: none; cursor: none; transition: all .3s;
+    }
+    .sb:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px var(--glow); }
+
+    .fw { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; }
+    .ftitle { font-size: 1.2rem; font-weight: 700; margin-bottom: .4rem; }
+    .fsub { font-size: .83rem; color: var(--muted); margin-bottom: 2rem; }
+    .ff { margin-bottom: 1.1rem; }
+    .ff label { display: block; font-family: var(--font-mono); font-size: .66rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .45rem; }
+    .ff input, .ff textarea {
+      width: 100%; padding: .82rem 1rem; border-radius: 8px;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-family: var(--font-head); font-size: .88rem;
+      color: var(--text); outline: none; transition: border-color .3s, box-shadow .3s;
+    }
+    .ff input:focus, .ff textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,.15); }
+    .ff input::placeholder, .ff textarea::placeholder { color: var(--muted); }
+    .ff textarea { resize: vertical; min-height: 130px; }
+    .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .sbtn {
+      width: 100%; padding: 1rem; border-radius: 8px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-family: var(--font-mono); font-size: .78rem;
+      font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+      cursor: none; transition: all .3s;
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+      box-shadow: 0 4px 20px var(--glow);
+    }
+    .sbtn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px var(--glow); filter: brightness(1.1); }
+    .fsucc {
+      display: none; padding: 1rem 1.2rem; margin-top: 1rem;
+      background: rgba(67,232,176,.1); border: 1px solid rgba(67,232,176,.3);
+      border-radius: 8px; font-family: var(--font-mono); font-size: .78rem;
+      color: var(--accent3); align-items: center; gap: .6rem;
+    }
+    .fsucc.show { display: flex; }
+
+    /* FOOTER */
+    footer {
+      padding: 2rem 3rem; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg);
+    }
+    .fc { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+    .fc .a1 { color: var(--accent); } .fc .a2 { color: var(--accent2); }
+    .ft { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); text-decoration: none; cursor: none; transition: color .3s; }
+    .ft:hover { color: var(--accent); }
+
+    /* REVEAL */
+    .rev { opacity: 0; transform: translateY(40px); transition: opacity .7s, transform .7s; }
+    .rev-l { opacity: 0; transform: translateX(-40px); transition: opacity .7s, transform .7s; }
+    .rev-r { opacity: 0; transform: translateX(40px); transition: opacity .7s, transform .7s; }
+    .rev.in, .rev-l.in, .rev-r.in { opacity: 1; transform: none; }
+    .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+    @media(max-width:900px){
+      nav{padding:1rem 1.5rem}
+      #hero{padding:6rem 1.5rem 4rem}
+      .code-float{display:none}
+      #about,#projects,#contact{padding:5rem 1.5rem}
+      .about-g,.con-g{grid-template-columns:1fr;gap:3rem}
+      .frow{grid-template-columns:1fr}
+      footer{flex-direction:column;gap:1rem;text-align:center}
+    }
+    @media(max-width:600px){
+      .nav-links{display:none}
+      .proj-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"><div class="cdot"></div><div class="cring"></div></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">
+    <span class="logo-br">&lt;</span>azeem<span class="logo-br">/&gt;</span>
+    <span class="logo-cur"></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-r">
+    <div class="tm" id="tm"><div class="tm-thumb" id="tmThumb"><span id="tmIcon">🌙</span></div></div>
+    <a href="#contact" class="hire-btn">Hire Me</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hgrid"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-c">
+    <div class="hero-tag"><div class="htdot"></div>Available for Projects</div>
+    <h1 class="hero-name">Hi, I'm<br><span class="grad">Azeem</span></h1>
+    <p class="hero-role"><span class="typed" id="typed"></span><span class="caret"></span></p>
+    <p class="hero-bio">
+      A <strong>Vibe Coder</strong> who turns raw ideas into reality with clean, expressive code. I craft full-stack applications using <strong>PHP, Laravel & ReactJS</strong> — and supercharge them with the power of <strong>AI</strong>.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-p">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        View Projects
+      </a>
+      <a href="#contact" class="btn btn-o">Let's Talk</a>
+    </div>
+  </div>
+
+  <div class="code-float">
+    <span class="cl cm">// azeem's stack ✨</span>
+    <span class="cl"><span class="cp">const</span> <span class="cg">dev</span> = {</span>
+    <span class="cl">&nbsp;&nbsp;<span class="ck">name</span>: <span class="co">'Azeem'</span>,</span>
+    <span class="cl">&nbsp;&nbsp;<span class="ck">role</span>: <span class="co">'Vibe Coder'</span>,</span>
+    <span class="cl">&nbsp;&nbsp;<span class="ck">stack</span>: [</span>
+    <span class="cl">&nbsp;&nbsp;&nbsp;&nbsp;<span class="co">'PHP'</span>, <span class="co">'Laravel'</span>,</span>
+    <span class="cl">&nbsp;&nbsp;&nbsp;&nbsp;<span class="co">'ReactJS'</span>, <span class="co">'JS'</span>, <span class="co">'AI'</span></span>
+    <span class="cl">&nbsp;&nbsp;],</span>
+    <span class="cl">&nbsp;&nbsp;<span class="ck">vibe</span>: <span class="cg">true</span> <span class="cm">⚡</span></span>
+    <span class="cl">}</span>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="smouse"><div class="swheel"></div></div>
+    scroll
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-in">
+    <div class="about-g">
+      <div class="rev-l">
+        <div class="av-wrap">
+          <div class="c-tl"></div><div class="c-br"></div>
+          <div class="av-box"><div class="av-inner">A</div></div>
+          <div class="stat-cards">
+            <div class="stat-card">
+              <span class="s-icon">🚀</span>
+              <div class="s-text"><span class="s-num">10+</span><span class="s-lbl">Projects Shipped</span></div>
+            </div>
+            <div class="stat-card">
+              <span class="s-icon">🤖</span>
+              <div class="s-text"><span class="s-num">AI-Powered</span><span class="s-lbl">Dev Workflow</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rev-r">
+        <div class="eyebrow"><div class="eline"></div>About Me</div>
+        <h2 class="sh">The <span class="grad">Vibe</span> Behind<br>the Code</h2>
+        <p class="at">I'm <strong>Azeem</strong>, a developer who codes with energy, flow, and intention — what I call <strong>Vibe Coding</strong>. For me, great software isn't just functional; it feels right to use and a joy to build.</p>
+        <p class="at">I specialise in full-stack development: <strong>Laravel & PHP</strong> on the backend, <strong>ReactJS & JavaScript</strong> on the frontend — and I integrate <strong>AI tools</strong> to build smarter, faster, and more intelligently.</p>
+        <p class="at">I'm always experimenting with new tech, solving complex problems with elegant solutions, and pushing what's possible one commit at a time.</p>
+        <p class="skills-title">// Tech Stack</p>
+        <div class="skills-g">
+          <div class="skill-pill"><div class="sdot"></div><span>⚡ Vibe Coding</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>🐘 PHP</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>🔴 Laravel</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>⚛️ ReactJS</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>📜 JavaScript</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>🤖 AI Code</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>🗄️ MySQL</span></div>
+          <div class="skill-pill"><div class="sdot"></div><span>🔧 REST APIs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="proj-in">
+    <div class="proj-head">
+      <div class="eyebrow rev"><div class="eline"></div>Selected Work</div>
+      <h2 class="sh rev d1">Projects I've <span class="grad">Shipped</span></h2>
+      <p class="rev d2" style="color:var(--muted);max-width:480px;line-height:1.8;font-size:.93rem">Real-world systems built with clean architecture, powerful APIs, and features users love.</p>
+    </div>
+    <div class="proj-grid">
+
+      <!-- Project 1 -->
+      <div class="pcard rev d1">
+        <div class="pcard-inner">
+          <div class="pvisual">
+            <div class="pvisual-bg" style="background:linear-gradient(135deg,#0d0d2e,#1a0a3e,#0a1a2e)">
+              <span class="pvicon" style="color:#6c63ff">📡</span>
+            </div>
+            <div class="poverlay"></div>
+            <span class="pbadge b-api">REST API</span>
+          </div>
+          <div class="pbody">
+            <p class="pnum">01 ——</p>
+            <h3 class="ptitle">Blog API System</h3>
+            <p class="pdesc">A fully-featured RESTful Blog API built with Laravel. Supports complete CRUD for posts, authentication, categories, tags, and pagination — ready to power any frontend.</p>
+            <div class="pfeat">
+              <div class="fi"><span class="fck">✓</span> JWT Authentication &amp; Authorization</div>
+              <div class="fi"><span class="fck">✓</span> CRUD Posts, Categories &amp; Tags</div>
+              <div class="fi"><span class="fck">✓</span> Search, Filter &amp; Pagination</div>
+              <div class="fi"><span class="fck">✓</span> Clean API Resource Transformers</div>
+            </div>
+            <div class="pstack">
+              <span class="schip">Laravel</span><span class="schip">PHP</span>
+              <span class="schip">MySQL</span><span class="schip">JWT</span><span class="schip">REST API</span>
+            </div>
+            <div class="pactions">
+              <a href="#" class="plink pl">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+                GitHub
+              </a>
+              <a href="#" class="plink">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Live Demo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="pcard rev d2">
+        <div class="pcard-inner">
+          <div class="pvisual">
+            <div class="pvisual-bg" style="background:linear-gradient(135deg,#1a0a0a,#3a0a2e,#0a1a0a)">
+              <span class="pvicon" style="color:#ff6584">💬</span>
+            </div>
+            <div class="poverlay"></div>
+            <span class="pbadge b-feat">Full-Stack</span>
+          </div>
+          <div class="pbody">
+            <p class="pnum">02 ——</p>
+            <h3 class="ptitle">Comments &amp; Likes System</h3>
+            <p class="pdesc">An interactive engagement system featuring nested comments, real-time like/unlike toggling, and user notifications — powered by a Laravel API and ReactJS frontend.</p>
+            <div class="pfeat">
+              <div class="fi"><span class="fck">✓</span> Nested Threaded Comments</div>
+              <div class="fi"><span class="fck">✓</span> Like / Unlike Toggle (real-time)</div>
+              <div class="fi"><span class="fck">✓</span> User Notification System</div>
+              <div class="fi"><span class="fck">✓</span> Optimistic UI Updates</div>
+            </div>
+            <div class="pstack">
+              <span class="schip">ReactJS</span><span class="schip">Laravel</span>
+              <span class="schip">JavaScript</span><span class="schip">MySQL</span><span class="schip">Axios</span>
+            </div>
+            <div class="pactions">
+              <a href="#" class="plink pl">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+                GitHub
+              </a>
+              <a href="#" class="plink">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Live Demo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="con-in">
+    <div class="con-g">
+      <div>
+        <div class="eyebrow rev"><div class="eline"></div>Get In Touch</div>
+        <h2 class="sh rev d1">Let's <span class="grad">Vibe</span><br>Together</h2>
+        <p class="rev d2" style="color:var(--muted);line-height:1.85;font-size:.93rem">Got a project idea? Want to collaborate or just talk code? My inbox is always open for exciting opportunities.</p>
+        <div class="icon-cards rev d2">
+          <div class="icard"><div class="iiw">📧</div><div><div class="ilbl">Email</div><div class="ival">azeem@vibecoder.dev</div></div></div>
+          <div class="icard"><div class="iiw">📍</div><div><div class="ilbl">Location</div><div class="ival">Pakistan — Remote Friendly 🌍</div></div></div>
+          <div class="icard"><div class="iiw">✅</div><div><div class="ilbl">Status</div><div class="ival">Open to Freelance &amp; Full-time</div></div></div>
+        </div>
+        <div class="soc-row rev d3">
+          <a href="#" class="sb" title="GitHub">⌨️</a>
+          <a href="#" class="sb" title="LinkedIn">💼</a>
+          <a href="#" class="sb" title="Twitter">🐦</a>
+          <a href="#" class="sb" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <div class="rev d2">
+        <div class="fw">
+          <h3 class="ftitle">Send a Message</h3>
+          <p class="fsub">I typically reply within 24 hours ⚡</p>
+          <form id="cform" novalidate>
+            <div class="frow">
+              <div class="ff"><label>Your Name</label><input type="text" placeholder="John Doe" required /></div>
+              <div class="ff"><label>Email</label><input type="email" placeholder="you@example.com" required /></div>
+            </div>
+            <div class="ff"><label>Project Type</label><input type="text" placeholder="Laravel API, React App, AI Integration..." /></div>
+            <div class="ff"><label>Message</label><textarea placeholder="Tell me about your project or idea..."></textarea></div>
+            <button type="submit" class="sbtn" id="sbtn">
+              <span id="sbtnTxt">Send Message</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+            <div class="fsucc" id="fsucc">✅ Message sent! I'll reply soon 🚀</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="fc">Built with <span class="a2">♥</span> &amp; <span class="a1">Vibe Energy</span> by Azeem © 2026</p>
+  <a href="#hero" class="ft">↑ Back to top</a>
+</footer>
+
+<script>
+  // CURSOR
+  const cur = document.getElementById('cursor');
+  const dot = cur.querySelector('.cdot'), ring = cur.querySelector('.cring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    dot.style.cssText=`left:${mx}px;top:${my}px`;
+  });
+  (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.cssText=`left:${rx}px;top:${ry}px`;requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.pcard,.icard,.skill-pill,.tm,.sb').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+  });
+
+  // THEME
+  document.getElementById('tm').addEventListener('click',()=>{
+    const d=document.documentElement, dark=d.getAttribute('data-theme')==='dark';
+    d.setAttribute('data-theme',dark?'light':'dark');
+    document.getElementById('tmIcon').textContent=dark?'☀️':'🌙';
+  });
+
+  // NAV SCROLL
+  window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>60));
+
+  // TYPEWRITER
+  const roles=['Vibe Coder ✨','Laravel Developer 🔴','React Builder ⚛️','AI-Powered Dev 🤖','PHP Wizard 🐘','Full-Stack Dev 🌐'];
+  let ri=0,ci=0,del=false;
+  const tel=document.getElementById('typed');
+  function tw(){
+    const cur=roles[ri];
+    if(!del){
+      tel.textContent=cur.slice(0,++ci);
+      if(ci===cur.length){del=true;setTimeout(tw,1900);return;}
+      setTimeout(tw,75);
+    } else {
+      tel.textContent=cur.slice(0,--ci);
+      if(ci===0){del=false;ri=(ri+1)%roles.length;setTimeout(tw,300);return;}
+      setTimeout(tw,38);
+    }
+  }
+  setTimeout(tw,1000);
+
+  // PARTICLES
+  const pc=document.getElementById('particles');
+  const cols=['#6c63ff','#ff6584','#43e8b0','#ffc75f','#a29bfe'];
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const s=Math.random()*4+2;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};opacity:${Math.random()*.5+.15};animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*12}s;filter:blur(${Math.random()*1.5}px)`;
+    pc.appendChild(p);
+  }
+
+  // REVEAL
+  const rEls=document.querySelectorAll('.rev,.rev-l,.rev-r');
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:.1});
+  rEls.forEach(el=>obs.observe(el));
+
+  // FORM
+  document.getElementById('cform').addEventListener('submit',function(e){
+    e.preventDefault();
+    const btn=document.getElementById('sbtn'), txt=document.getElementById('sbtnTxt');
+    btn.style.opacity='.7'; txt.textContent='Sending...';
+    setTimeout(()=>{
+      btn.style.display='none';
+      document.getElementById('fsucc').classList.add('show');
+    },1400);
+  });
+</script>
+</body>
+</html>
